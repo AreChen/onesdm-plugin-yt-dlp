@@ -1,9 +1,29 @@
 {
   "schema": 1,
   "id": "yt-dlp",
-  "version": "0.2.3",
-  "name": {"en": "Media Downloader", "zh": "流媒体下载"},
-  "description": {"en": "Download videos, audio, and playlists from YouTube, Bilibili, TikTok, and other sites with yt-dlp.", "zh": "使用 yt-dlp 下载 YouTube、Bilibili、抖音、TikTok 等网站的视频、音频和播放列表。"},
+  "version": "0.2.4",
+  "name": {
+    "en": "Media Downloader",
+    "zh": "流媒体下载",
+    "zh-Hant": "流媒體下載",
+    "ja": "メディアダウンローダー",
+    "ko": "미디어 다운로더",
+    "es": "Descargador multimedia",
+    "pt-BR": "Baixador de mídia",
+    "fr": "Téléchargeur multimédia",
+    "de": "Medien-Downloader"
+  },
+  "description": {
+    "en": "Download videos, audio, and playlists from YouTube, Bilibili, TikTok, and other sites with yt-dlp.",
+    "zh": "使用 yt-dlp 下载 YouTube、Bilibili、抖音、TikTok 等网站的视频、音频和播放列表。",
+    "zh-Hant": "使用 yt-dlp 下載 YouTube、Bilibili、抖音、TikTok 等網站的影片、音訊和播放列表。",
+    "ja": "yt-dlp で YouTube、Bilibili、TikTok などの動画、音声、プレイリストをダウンロードします。",
+    "ko": "yt-dlp로 YouTube, Bilibili, TikTok 등에서 동영상, 오디오, 재생목록을 다운로드합니다.",
+    "es": "Descarga vídeos, audio y listas de YouTube, Bilibili, TikTok y otros sitios con yt-dlp.",
+    "pt-BR": "Baixe vídeos, áudios e playlists do YouTube, Bilibili, TikTok e outros sites com yt-dlp.",
+    "fr": "Télécharge vidéos, audio et listes de YouTube, Bilibili, TikTok et d’autres sites avec yt-dlp.",
+    "de": "Videos, Audio und Wiedergabelisten von YouTube, Bilibili, TikTok und weiteren Websites mit yt-dlp herunterladen."
+  },
   "engine": "ndm-yt-dlp-engine",
   "engine_protocol": 1,
   "inputs": [{
@@ -30,64 +50,674 @@
   "panel": "panel.js",
   "skill": "AI-GUIDE.md",
   "options": [
-    {"key": "quality", "kind": "choice", "label": {"en": "Quality", "zh": "画质"}, "help": {"en": "Choose a resolution or download an audio-only track if offered by the source.", "zh": "选择分辨率，或下载来源提供的独立音轨。"}, "default": "best", "choices": [
-      {"value": "best", "label": {"en": "Best available", "zh": "最高可用画质"}},
-      {"value": "2160", "label": {"en": "Up to 2160p (4K)", "zh": "最高 2160p（4K）"}},
-      {"value": "1440", "label": {"en": "Up to 1440p", "zh": "最高 1440p"}},
-      {"value": "1080", "label": {"en": "Up to 1080p", "zh": "最高 1080p"}},
-      {"value": "720", "label": {"en": "Up to 720p", "zh": "最高 720p"}},
-      {"value": "480", "label": {"en": "Up to 480p", "zh": "最高 480p"}},
-      {"value": "audio", "label": {"en": "Audio only", "zh": "仅音频"}}
+    {"key": "quality", "kind": "choice", "label": {
+      "en": "Quality",
+      "zh": "画质",
+      "zh-Hant": "畫質",
+      "ja": "品質",
+      "ko": "품질",
+      "es": "Calidad",
+      "pt-BR": "Qualidade",
+      "fr": "Qualité",
+      "de": "Qualität"
+    }, "help": {
+      "en": "Choose a resolution or download an audio-only track if offered by the source.",
+      "zh": "选择分辨率，或下载来源提供的独立音轨。",
+      "zh-Hant": "選擇解析度，或下載來源提供的獨立音軌。",
+      "ja": "解像度を選択します。配信元が提供する場合は音声のみも選べます。",
+      "ko": "해상도를 선택하세요. 소스에서 제공하면 오디오 트랙만 받을 수도 있습니다.",
+      "es": "Elige la resolución o una pista de solo audio si la fuente la ofrece.",
+      "pt-BR": "Escolha a resolução ou uma faixa somente de áudio, se a fonte oferecer.",
+      "fr": "Choisissez la résolution ou une piste audio seule si la source en propose une.",
+      "de": "Auflösung auswählen oder, falls angeboten, nur eine Audiospur herunterladen."
+    }, "default": "best", "choices": [
+      {"value": "best", "label": {
+        "en": "Best available",
+        "zh": "最高可用画质",
+        "zh-Hant": "最高可用畫質",
+        "ja": "利用可能な最高品質",
+        "ko": "사용 가능한 최고 품질",
+        "es": "Mejor calidad disponible",
+        "pt-BR": "Melhor qualidade disponível",
+        "fr": "Meilleure qualité disponible",
+        "de": "Beste verfügbare Qualität"
+      }},
+      {"value": "2160", "label": {
+        "en": "Up to 2160p (4K)",
+        "zh": "最高 2160p（4K）",
+        "zh-Hant": "最高 2160p（4K）",
+        "ja": "最大 2160p（4K）",
+        "ko": "최대 2160p(4K)",
+        "es": "Hasta 2160p (4K)",
+        "pt-BR": "Até 2160p (4K)",
+        "fr": "Jusqu’à 2160p (4K)",
+        "de": "Bis 2160p (4K)"
+      }},
+      {"value": "1440", "label": {
+        "en": "Up to 1440p",
+        "zh": "最高 1440p",
+        "zh-Hant": "最高 1440p",
+        "ja": "最大 1440p",
+        "ko": "최대 1440p",
+        "es": "Hasta 1440p",
+        "pt-BR": "Até 1440p",
+        "fr": "Jusqu’à 1440p",
+        "de": "Bis 1440p"
+      }},
+      {"value": "1080", "label": {
+        "en": "Up to 1080p",
+        "zh": "最高 1080p",
+        "zh-Hant": "最高 1080p",
+        "ja": "最大 1080p",
+        "ko": "최대 1080p",
+        "es": "Hasta 1080p",
+        "pt-BR": "Até 1080p",
+        "fr": "Jusqu’à 1080p",
+        "de": "Bis 1080p"
+      }},
+      {"value": "720", "label": {
+        "en": "Up to 720p",
+        "zh": "最高 720p",
+        "zh-Hant": "最高 720p",
+        "ja": "最大 720p",
+        "ko": "최대 720p",
+        "es": "Hasta 720p",
+        "pt-BR": "Até 720p",
+        "fr": "Jusqu’à 720p",
+        "de": "Bis 720p"
+      }},
+      {"value": "480", "label": {
+        "en": "Up to 480p",
+        "zh": "最高 480p",
+        "zh-Hant": "最高 480p",
+        "ja": "最大 480p",
+        "ko": "최대 480p",
+        "es": "Hasta 480p",
+        "pt-BR": "Até 480p",
+        "fr": "Jusqu’à 480p",
+        "de": "Bis 480p"
+      }},
+      {"value": "audio", "label": {
+        "en": "Audio only",
+        "zh": "仅音频",
+        "zh-Hant": "僅音訊",
+        "ja": "音声のみ",
+        "ko": "오디오만",
+        "es": "Solo audio",
+        "pt-BR": "Somente áudio",
+        "fr": "Audio uniquement",
+        "de": "Nur Audio"
+      }}
     ]},
-    {"key": "video-container", "kind": "choice", "label": {"en": "Video container", "zh": "视频封装"}, "help": {"en": "Native preserves the source container where possible. Choosing MP4, WebM, or MKV copies compatible original streams.", "zh": "原生优先尽量保留源站封装。选择 MP4、WebM 或 MKV 时会直接复制兼容的原始轨道。"}, "default": "auto", "choices": [
-      {"value": "auto", "label": {"en": "Prefer native", "zh": "原生优先"}},
-      {"value": "mp4", "label": {"en": "MP4", "zh": "MP4"}},
-      {"value": "webm", "label": {"en": "WebM", "zh": "WebM"}},
-      {"value": "mkv", "label": {"en": "MKV", "zh": "MKV"}}
+    {"key": "video-container", "kind": "choice", "label": {
+      "en": "Video container",
+      "zh": "视频封装",
+      "zh-Hant": "影片封裝",
+      "ja": "動画コンテナ",
+      "ko": "비디오 컨테이너",
+      "es": "Contenedor de vídeo",
+      "pt-BR": "Contêiner de vídeo",
+      "fr": "Conteneur vidéo",
+      "de": "Videocontainer"
+    }, "help": {
+      "en": "Native preserves the source container where possible. Choosing MP4, WebM, or MKV copies compatible original streams.",
+      "zh": "原生优先尽量保留源站封装。选择 MP4、WebM 或 MKV 时会直接复制兼容的原始轨道。",
+      "zh-Hant": "原生優先儘量保留源站封裝。選擇 MP4、WebM 或 MKV 時會直接複製相容的原始軌道。",
+      "ja": "「元の形式」は可能な限り元のコンテナを保持します。MP4、WebM、MKV を選ぶと、対応する元のストリームをコピーします。",
+      "ko": "원본 형식은 가능한 한 원래 컨테이너를 유지합니다. MP4, WebM, MKV는 호환되는 원본 스트림을 복사합니다.",
+      "es": "El modo nativo conserva el contenedor de origen si es posible. MP4, WebM y MKV copian los flujos originales compatibles.",
+      "pt-BR": "O modo nativo preserva o contêiner original quando possível. MP4, WebM e MKV copiam os fluxos originais compatíveis.",
+      "fr": "Le mode natif conserve si possible le conteneur d’origine. Les modes MP4, WebM ou MKV copient les flux compatibles.",
+      "de": "Der native Modus behält möglichst den Quellcontainer bei. MP4, WebM oder MKV übernehmen kompatible Originalstreams."
+    }, "default": "auto", "choices": [
+      {"value": "auto", "label": {
+        "en": "Prefer native",
+        "zh": "原生优先",
+        "zh-Hant": "原生優先",
+        "ja": "元の形式を優先",
+        "ko": "원본 형식 우선",
+        "es": "Preferir formato original",
+        "pt-BR": "Preferir formato original",
+        "fr": "Privilégier le format d’origine",
+        "de": "Originalformat bevorzugen"
+      }},
+      {"value": "mp4", "label": {
+        "en": "MP4",
+        "zh": "MP4",
+        "zh-Hant": "MP4",
+        "ja": "MP4",
+        "ko": "MP4",
+        "es": "MP4",
+        "pt-BR": "MP4",
+        "fr": "MP4",
+        "de": "MP4"
+      }},
+      {"value": "webm", "label": {
+        "en": "WebM",
+        "zh": "WebM",
+        "zh-Hant": "WebM",
+        "ja": "WebM",
+        "ko": "WebM",
+        "es": "WebM",
+        "pt-BR": "WebM",
+        "fr": "WebM",
+        "de": "WebM"
+      }},
+      {"value": "mkv", "label": {
+        "en": "MKV",
+        "zh": "MKV",
+        "zh-Hant": "MKV",
+        "ja": "MKV",
+        "ko": "MKV",
+        "es": "MKV",
+        "pt-BR": "MKV",
+        "fr": "MKV",
+        "de": "MKV"
+      }}
     ]},
-    {"key": "video-codec", "kind": "choice", "label": {"en": "Video codec", "zh": "视频编码偏好"}, "help": {"en": "Prefer an available source codec at the same resolution. HEVC playback may require device support. WebM uses its compatible codecs.", "zh": "在同分辨率中优先选可用的源轨编码。播放 H.265 需要设备支持。WebM 会选该封装支持的编码。"}, "default": "auto", "choices": [
-      {"value": "auto", "label": {"en": "Automatic", "zh": "自动"}},
-      {"value": "h265", "label": {"en": "Prefer H.265", "zh": "优先 H.265"}},
-      {"value": "h264", "label": {"en": "Prefer H.264", "zh": "优先 H.264"}}
+    {"key": "video-codec", "kind": "choice", "label": {
+      "en": "Video codec",
+      "zh": "视频编码偏好",
+      "zh-Hant": "影片編碼偏好",
+      "ja": "動画コーデック",
+      "ko": "비디오 코덱",
+      "es": "Códec de vídeo",
+      "pt-BR": "Codec de vídeo",
+      "fr": "Codec vidéo",
+      "de": "Videocodec"
+    }, "help": {
+      "en": "Prefer an available source codec at the same resolution. HEVC playback may require device support. WebM uses its compatible codecs.",
+      "zh": "在同分辨率中优先选可用的源轨编码。播放 H.265 需要设备支持。WebM 会选该封装支持的编码。",
+      "zh-Hant": "在同解析度中優先選可用的源軌編碼。播放 H.265 需要裝置支援。WebM 會選該封裝支援的編碼。",
+      "ja": "同じ解像度で利用可能な元コーデックを優先します。HEVC の再生には機器側の対応が必要な場合があります。WebM は互換コーデックを使います。",
+      "ko": "같은 해상도에서 사용 가능한 원본 코덱을 우선합니다. HEVC 재생은 기기 지원이 필요할 수 있습니다. WebM은 호환 코덱을 사용합니다.",
+      "es": "Prefiere un códec de origen disponible a igual resolución. HEVC puede requerir un dispositivo compatible. WebM usa códecs compatibles.",
+      "pt-BR": "Prefere um codec de origem disponível na mesma resolução. HEVC pode exigir suporte do dispositivo. WebM usa codecs compatíveis.",
+      "fr": "Privilégie un codec source disponible à résolution égale. La lecture HEVC peut dépendre de l’appareil. WebM utilise ses codecs compatibles.",
+      "de": "Bei gleicher Auflösung einen verfügbaren Quellcodec bevorzugen. HEVC benötigt ggf. Geräteunterstützung. WebM nutzt kompatible Codecs."
+    }, "default": "auto", "choices": [
+      {"value": "auto", "label": {
+        "en": "Automatic",
+        "zh": "自动",
+        "zh-Hant": "自動",
+        "ja": "自動",
+        "ko": "자동",
+        "es": "Automático",
+        "pt-BR": "Automático",
+        "fr": "Automatique",
+        "de": "Automatisch"
+      }},
+      {"value": "h265", "label": {
+        "en": "Prefer H.265",
+        "zh": "优先 H.265",
+        "zh-Hant": "優先 H.265",
+        "ja": "H.265 を優先",
+        "ko": "H.265 우선",
+        "es": "Preferir H.265",
+        "pt-BR": "Preferir H.265",
+        "fr": "Privilégier H.265",
+        "de": "H.265 bevorzugen"
+      }},
+      {"value": "h264", "label": {
+        "en": "Prefer H.264",
+        "zh": "优先 H.264",
+        "zh-Hant": "優先 H.264",
+        "ja": "H.264 を優先",
+        "ko": "H.264 우선",
+        "es": "Preferir H.264",
+        "pt-BR": "Preferir H.264",
+        "fr": "Privilégier H.264",
+        "de": "H.264 bevorzugen"
+      }}
     ]},
-    {"key": "playlist", "kind": "boolean", "label": {"en": "Download the playlist", "zh": "下载播放列表"}, "default": false},
-    {"key": "subtitles", "kind": "choice", "label": {"en": "Subtitles", "zh": "字幕"}, "default": "off", "choices": [
-      {"value": "off", "label": {"en": "Off", "zh": "关闭"}},
-      {"value": "manual", "label": {"en": "Uploaded subtitles", "zh": "作者上传的字幕"}},
-      {"value": "auto", "label": {"en": "Uploaded and automatic", "zh": "含自动字幕"}}
+    {"key": "playlist", "kind": "boolean", "label": {
+      "en": "Download the playlist",
+      "zh": "下载播放列表",
+      "zh-Hant": "下載播放列表",
+      "ja": "プレイリストをダウンロード",
+      "ko": "재생목록 다운로드",
+      "es": "Descargar la lista",
+      "pt-BR": "Baixar a playlist",
+      "fr": "Télécharger la liste de lecture",
+      "de": "Wiedergabeliste herunterladen"
+    }, "default": false},
+    {"key": "subtitles", "kind": "choice", "label": {
+      "en": "Subtitles",
+      "zh": "字幕",
+      "zh-Hant": "字幕",
+      "ja": "字幕",
+      "ko": "자막",
+      "es": "Subtítulos",
+      "pt-BR": "Legendas",
+      "fr": "Sous-titres",
+      "de": "Untertitel"
+    }, "default": "off", "choices": [
+      {"value": "off", "label": {
+        "en": "Off",
+        "zh": "关闭",
+        "zh-Hant": "關閉",
+        "ja": "オフ",
+        "ko": "꺼짐",
+        "es": "Desactivado",
+        "pt-BR": "Desativado",
+        "fr": "Désactivé",
+        "de": "Aus"
+      }},
+      {"value": "manual", "label": {
+        "en": "Uploaded subtitles",
+        "zh": "作者上传的字幕",
+        "zh-Hant": "作者上傳的字幕",
+        "ja": "投稿済みの字幕",
+        "ko": "업로드된 자막",
+        "es": "Subtítulos subidos",
+        "pt-BR": "Legendas enviadas",
+        "fr": "Sous-titres publiés",
+        "de": "Hochgeladene Untertitel"
+      }},
+      {"value": "auto", "label": {
+        "en": "Uploaded and automatic",
+        "zh": "含自动字幕",
+        "zh-Hant": "含自動字幕",
+        "ja": "投稿済みと自動生成",
+        "ko": "업로드 및 자동 생성",
+        "es": "Subidos y automáticos",
+        "pt-BR": "Enviadas e automáticas",
+        "fr": "Publiés et automatiques",
+        "de": "Hochgeladene und automatische"
+      }}
     ]},
-    {"key": "subtitle-languages", "kind": "text", "max_length": 128, "label": {"en": "Subtitle languages", "zh": "字幕语言"}, "help": {"en": "Select multiple languages. Available tracks depend on the video. For automation use comma-separated codes such as en,zh-Hans.", "zh": "可以勾选多种语言，实际下载以视频提供的字幕为准。自动化调用可用逗号分隔的代码，例如 en,zh-Hans。"}, "default": "en,zh-Hans,zh-Hant", "editor": {"kind": "multi_select", "max_selected": 16, "choices": [
-      {"value": "zh-Hans", "label": {"en": "Chinese (Simplified)", "zh": "简体中文"}},
-      {"value": "zh-Hant", "label": {"en": "Chinese (Traditional)", "zh": "繁体中文"}},
-      {"value": "zh", "label": {"en": "Chinese", "zh": "中文"}},
-      {"value": "en", "label": {"en": "English", "zh": "英语"}},
-      {"value": "en-orig", "label": {"en": "English (Original)", "zh": "英语（原始）"}},
-      {"value": "ja", "label": {"en": "Japanese", "zh": "日语"}},
-      {"value": "ko", "label": {"en": "Korean", "zh": "韩语"}},
-      {"value": "es", "label": {"en": "Spanish", "zh": "西班牙语"}},
-      {"value": "fr", "label": {"en": "French", "zh": "法语"}},
-      {"value": "de", "label": {"en": "German", "zh": "德语"}},
-      {"value": "pt", "label": {"en": "Portuguese", "zh": "葡萄牙语"}},
-      {"value": "pt-BR", "label": {"en": "Portuguese (Brazil)", "zh": "葡萄牙语（巴西）"}},
-      {"value": "it", "label": {"en": "Italian", "zh": "意大利语"}},
-      {"value": "ru", "label": {"en": "Russian", "zh": "俄语"}},
-      {"value": "ar", "label": {"en": "Arabic", "zh": "阿拉伯语"}},
-      {"value": "hi", "label": {"en": "Hindi", "zh": "印地语"}},
-      {"value": "vi", "label": {"en": "Vietnamese", "zh": "越南语"}},
-      {"value": "id", "label": {"en": "Indonesian", "zh": "印度尼西亚语"}},
-      {"value": "th", "label": {"en": "Thai", "zh": "泰语"}},
-      {"value": "tr", "label": {"en": "Turkish", "zh": "土耳其语"}},
-      {"value": "nl", "label": {"en": "Dutch", "zh": "荷兰语"}},
-      {"value": "pl", "label": {"en": "Polish", "zh": "波兰语"}},
-      {"value": "uk", "label": {"en": "Ukrainian", "zh": "乌克兰语"}}
+    {"key": "subtitle-languages", "kind": "text", "max_length": 128, "label": {
+      "en": "Subtitle languages",
+      "zh": "字幕语言",
+      "zh-Hant": "字幕語言",
+      "ja": "字幕の言語",
+      "ko": "자막 언어",
+      "es": "Idiomas de subtítulos",
+      "pt-BR": "Idiomas das legendas",
+      "fr": "Langues des sous-titres",
+      "de": "Untertitelsprachen"
+    }, "help": {
+      "en": "Select multiple languages. Available tracks depend on the video. For automation use comma-separated codes such as en,zh-Hans.",
+      "zh": "可以勾选多种语言，实际下载以视频提供的字幕为准。自动化调用可用逗号分隔的代码，例如 en,zh-Hans。",
+      "zh-Hant": "可以勾選多種語言，實際下載以影片提供的字幕為準。自動化呼叫可用逗號分隔的程式碼，例如 en,zh-Hans。",
+      "ja": "複数の言語を選べます。利用できるトラックは動画によって異なります。自動化では en,zh-Hans のようにコードをカンマで区切ってください。",
+      "ko": "여러 언어를 선택할 수 있습니다. 사용 가능한 트랙은 동영상마다 다릅니다. 자동화에는 en,zh-Hans처럼 쉼표로 구분한 코드를 사용하세요.",
+      "es": "Selecciona varios idiomas. Las pistas dependen del vídeo. En automatizaciones usa códigos separados por comas, como en,zh-Hans.",
+      "pt-BR": "Selecione vários idiomas. As faixas dependem do vídeo. Em automações, separe os códigos por vírgulas, como en,zh-Hans.",
+      "fr": "Sélectionnez plusieurs langues. Les pistes dépendent de la vidéo. Pour l’automatisation, séparez les codes par des virgules, par exemple en,zh-Hans.",
+      "de": "Mehrere Sprachen wählen. Verfügbare Spuren hängen vom Video ab. Für Automatisierung Codes mit Kommas trennen, z. B. en,zh-Hans."
+    }, "default": "en,zh-Hans,zh-Hant", "editor": {"kind": "multi_select", "max_selected": 16, "choices": [
+      {"value": "zh-Hans", "label": {
+        "en": "Chinese (Simplified)",
+        "zh": "简体中文",
+        "zh-Hant": "簡體中文",
+        "ja": "中国語（簡体字）",
+        "ko": "중국어(간체)",
+        "es": "Chino simplificado",
+        "pt-BR": "Chinês simplificado",
+        "fr": "Chinois simplifié",
+        "de": "Chinesisch (vereinfacht)"
+      }},
+      {"value": "zh-Hant", "label": {
+        "en": "Chinese (Traditional)",
+        "zh": "繁体中文",
+        "zh-Hant": "繁體中文",
+        "ja": "中国語（繁体字）",
+        "ko": "중국어(번체)",
+        "es": "Chino tradicional",
+        "pt-BR": "Chinês tradicional",
+        "fr": "Chinois traditionnel",
+        "de": "Chinesisch (traditionell)"
+      }},
+      {"value": "zh", "label": {
+        "en": "Chinese",
+        "zh": "中文",
+        "zh-Hant": "中文",
+        "ja": "中国語",
+        "ko": "중국어",
+        "es": "Chino",
+        "pt-BR": "Chinês",
+        "fr": "Chinois",
+        "de": "Chinesisch"
+      }},
+      {"value": "en", "label": {
+        "en": "English",
+        "zh": "英语",
+        "zh-Hant": "英語",
+        "ja": "英語",
+        "ko": "영어",
+        "es": "Inglés",
+        "pt-BR": "Inglês",
+        "fr": "Anglais",
+        "de": "Englisch"
+      }},
+      {"value": "en-orig", "label": {
+        "en": "English (Original)",
+        "zh": "英语（原始）",
+        "zh-Hant": "英語（原始）",
+        "ja": "英語（原音）",
+        "ko": "영어(원본)",
+        "es": "Inglés (original)",
+        "pt-BR": "Inglês (original)",
+        "fr": "Anglais (original)",
+        "de": "Englisch (Original)"
+      }},
+      {"value": "ja", "label": {
+        "en": "Japanese",
+        "zh": "日语",
+        "zh-Hant": "日語",
+        "ja": "日本語",
+        "ko": "일본어",
+        "es": "Japonés",
+        "pt-BR": "Japonês",
+        "fr": "Japonais",
+        "de": "Japanisch"
+      }},
+      {"value": "ko", "label": {
+        "en": "Korean",
+        "zh": "韩语",
+        "zh-Hant": "韓語",
+        "ja": "韓国語",
+        "ko": "한국어",
+        "es": "Coreano",
+        "pt-BR": "Coreano",
+        "fr": "Coréen",
+        "de": "Koreanisch"
+      }},
+      {"value": "es", "label": {
+        "en": "Spanish",
+        "zh": "西班牙语",
+        "zh-Hant": "西班牙語",
+        "ja": "スペイン語",
+        "ko": "스페인어",
+        "es": "Español",
+        "pt-BR": "Espanhol",
+        "fr": "Espagnol",
+        "de": "Spanisch"
+      }},
+      {"value": "fr", "label": {
+        "en": "French",
+        "zh": "法语",
+        "zh-Hant": "法語",
+        "ja": "フランス語",
+        "ko": "프랑스어",
+        "es": "Francés",
+        "pt-BR": "Francês",
+        "fr": "Français",
+        "de": "Französisch"
+      }},
+      {"value": "de", "label": {
+        "en": "German",
+        "zh": "德语",
+        "zh-Hant": "德語",
+        "ja": "ドイツ語",
+        "ko": "독일어",
+        "es": "Alemán",
+        "pt-BR": "Alemão",
+        "fr": "Allemand",
+        "de": "Deutsch"
+      }},
+      {"value": "pt", "label": {
+        "en": "Portuguese",
+        "zh": "葡萄牙语",
+        "zh-Hant": "葡萄牙語",
+        "ja": "ポルトガル語",
+        "ko": "포르투갈어",
+        "es": "Portugués",
+        "pt-BR": "Português",
+        "fr": "Portugais",
+        "de": "Portugiesisch"
+      }},
+      {"value": "pt-BR", "label": {
+        "en": "Portuguese (Brazil)",
+        "zh": "葡萄牙语（巴西）",
+        "zh-Hant": "葡萄牙語（巴西）",
+        "ja": "ポルトガル語（ブラジル）",
+        "ko": "포르투갈어(브라질)",
+        "es": "Portugués (Brasil)",
+        "pt-BR": "Português (Brasil)",
+        "fr": "Portugais (Brésil)",
+        "de": "Portugiesisch (Brasilien)"
+      }},
+      {"value": "it", "label": {
+        "en": "Italian",
+        "zh": "意大利语",
+        "zh-Hant": "義大利語",
+        "ja": "イタリア語",
+        "ko": "이탈리아어",
+        "es": "Italiano",
+        "pt-BR": "Italiano",
+        "fr": "Italien",
+        "de": "Italienisch"
+      }},
+      {"value": "ru", "label": {
+        "en": "Russian",
+        "zh": "俄语",
+        "zh-Hant": "俄語",
+        "ja": "ロシア語",
+        "ko": "러시아어",
+        "es": "Ruso",
+        "pt-BR": "Russo",
+        "fr": "Russe",
+        "de": "Russisch"
+      }},
+      {"value": "ar", "label": {
+        "en": "Arabic",
+        "zh": "阿拉伯语",
+        "zh-Hant": "阿拉伯語",
+        "ja": "アラビア語",
+        "ko": "아랍어",
+        "es": "Árabe",
+        "pt-BR": "Árabe",
+        "fr": "Arabe",
+        "de": "Arabisch"
+      }},
+      {"value": "hi", "label": {
+        "en": "Hindi",
+        "zh": "印地语",
+        "zh-Hant": "印地語",
+        "ja": "ヒンディー語",
+        "ko": "힌디어",
+        "es": "Hindi",
+        "pt-BR": "Hindi",
+        "fr": "Hindi",
+        "de": "Hindi"
+      }},
+      {"value": "vi", "label": {
+        "en": "Vietnamese",
+        "zh": "越南语",
+        "zh-Hant": "越南語",
+        "ja": "ベトナム語",
+        "ko": "베트남어",
+        "es": "Vietnamita",
+        "pt-BR": "Vietnamita",
+        "fr": "Vietnamien",
+        "de": "Vietnamesisch"
+      }},
+      {"value": "id", "label": {
+        "en": "Indonesian",
+        "zh": "印度尼西亚语",
+        "zh-Hant": "印度尼西亞語",
+        "ja": "インドネシア語",
+        "ko": "인도네시아어",
+        "es": "Indonesio",
+        "pt-BR": "Indonésio",
+        "fr": "Indonésien",
+        "de": "Indonesisch"
+      }},
+      {"value": "th", "label": {
+        "en": "Thai",
+        "zh": "泰语",
+        "zh-Hant": "泰語",
+        "ja": "タイ語",
+        "ko": "태국어",
+        "es": "Tailandés",
+        "pt-BR": "Tailandês",
+        "fr": "Thaï",
+        "de": "Thailändisch"
+      }},
+      {"value": "tr", "label": {
+        "en": "Turkish",
+        "zh": "土耳其语",
+        "zh-Hant": "土耳其語",
+        "ja": "トルコ語",
+        "ko": "튀르키예어",
+        "es": "Turco",
+        "pt-BR": "Turco",
+        "fr": "Turc",
+        "de": "Türkisch"
+      }},
+      {"value": "nl", "label": {
+        "en": "Dutch",
+        "zh": "荷兰语",
+        "zh-Hant": "荷蘭語",
+        "ja": "オランダ語",
+        "ko": "네덜란드어",
+        "es": "Neerlandés",
+        "pt-BR": "Holandês",
+        "fr": "Néerlandais",
+        "de": "Niederländisch"
+      }},
+      {"value": "pl", "label": {
+        "en": "Polish",
+        "zh": "波兰语",
+        "zh-Hant": "波蘭語",
+        "ja": "ポーランド語",
+        "ko": "폴란드어",
+        "es": "Polaco",
+        "pt-BR": "Polonês",
+        "fr": "Polonais",
+        "de": "Polnisch"
+      }},
+      {"value": "uk", "label": {
+        "en": "Ukrainian",
+        "zh": "乌克兰语",
+        "zh-Hant": "烏克蘭語",
+        "ja": "ウクライナ語",
+        "ko": "우크라이나어",
+        "es": "Ucraniano",
+        "pt-BR": "Ucraniano",
+        "fr": "Ukrainien",
+        "de": "Ukrainisch"
+      }}
     ]}},
-    {"key": "user-agent", "kind": "text", "max_length": 1024, "label": {"en": "User-Agent", "zh": "User-Agent"}, "help": {"en": "Optional device User-Agent. Headers captured by the browser or passed for this task take precedence.", "zh": "可填写手机或桌面 UA。浏览器捕获的请求头和单任务传入的 UA 优先。"}},
-    {"key": "accept-language", "kind": "text", "max_length": 256, "label": {"en": "Request language", "zh": "请求语言"}, "help": {"en": "Optional Accept-Language, for example zh-CN,zh;q=0.9.", "zh": "可填写 Accept-Language，例如 zh-CN,zh;q=0.9。"}},
-    {"key": "proxy-enabled", "kind": "boolean", "label": {"en": "Use a separate proxy", "zh": "使用独立代理"}, "default": false},
-    {"key": "proxy-url", "kind": "text", "max_length": 1024, "label": {"en": "Proxy address", "zh": "代理地址"}, "help": {"en": "Choose the protocol, then enter a host and port such as 127.0.0.1:8080 or [::1]:1080. A pasted full URL supplies its protocol.", "zh": "先选代理协议，再输入主机和端口，例如 127.0.0.1:8080 或 [::1]:1080。粘贴完整地址时使用地址中的协议。"}, "editor": {"kind": "proxy_address", "schemes": ["http", "https", "socks5", "socks5h", "socks4", "socks4a"], "required_when": "proxy-enabled"}}
+    {"key": "user-agent", "kind": "text", "max_length": 1024, "label": {
+      "en": "User-Agent",
+      "zh": "User-Agent",
+      "zh-Hant": "User-Agent",
+      "ja": "User-Agent",
+      "ko": "User-Agent",
+      "es": "User-Agent",
+      "pt-BR": "User-Agent",
+      "fr": "User-Agent",
+      "de": "User-Agent"
+    }, "help": {
+      "en": "Optional device User-Agent. Headers captured by the browser or passed for this task take precedence.",
+      "zh": "可填写手机或桌面 UA。浏览器捕获的请求头和单任务传入的 UA 优先。",
+      "zh-Hant": "可填寫裝置的 User-Agent。優先使用瀏覽器擷取或為這個任務指定的標頭。",
+      "ja": "端末の User-Agent を指定できます。ブラウザーから取り込んだヘッダーや、このタスクで指定したヘッダーが優先されます。",
+      "ko": "기기의 User-Agent를 지정할 수 있습니다. 브라우저에서 수집했거나 이 작업에 지정한 헤더가 우선합니다.",
+      "es": "User-Agent del dispositivo opcional. Tienen prioridad los encabezados capturados por el navegador o indicados para esta tarea.",
+      "pt-BR": "User-Agent opcional do dispositivo. Os cabeçalhos capturados pelo navegador ou informados para esta tarefa têm prioridade.",
+      "fr": "User-Agent de l’appareil facultatif. Les en-têtes capturés par le navigateur ou fournis pour cette tâche sont prioritaires.",
+      "de": "Optionaler User-Agent des Geräts. Vom Browser erfasste oder für diese Aufgabe angegebene Header haben Vorrang."
+    }},
+    {"key": "accept-language", "kind": "text", "max_length": 256, "label": {
+      "en": "Request language",
+      "zh": "请求语言",
+      "zh-Hant": "請求語言",
+      "ja": "リクエストの言語",
+      "ko": "요청 언어",
+      "es": "Idioma de la solicitud",
+      "pt-BR": "Idioma da solicitação",
+      "fr": "Langue de la requête",
+      "de": "Anfragesprache"
+    }, "help": {
+      "en": "Optional Accept-Language, for example zh-CN,zh;q=0.9.",
+      "zh": "可填写 Accept-Language，例如 zh-CN,zh;q=0.9。",
+      "zh-Hant": "可選填 Accept-Language，例如 zh-CN,zh;q=0.9。",
+      "ja": "Accept-Language は任意です。例 zh-CN,zh;q=0.9",
+      "ko": "선택 사항인 Accept-Language입니다. 예시 zh-CN,zh;q=0.9",
+      "es": "Accept-Language opcional, por ejemplo zh-CN,zh;q=0.9.",
+      "pt-BR": "Accept-Language opcional, por exemplo zh-CN,zh;q=0.9.",
+      "fr": "En-tête Accept-Language facultatif, par exemple zh-CN,zh;q=0.9.",
+      "de": "Optionaler Accept-Language-Header, zum Beispiel zh-CN,zh;q=0.9."
+    }},
+    {"key": "proxy-enabled", "kind": "boolean", "label": {
+      "en": "Use a separate proxy",
+      "zh": "使用独立代理",
+      "zh-Hant": "使用獨立代理",
+      "ja": "個別のプロキシを使う",
+      "ko": "별도 프록시 사용",
+      "es": "Usar un proxy independiente",
+      "pt-BR": "Usar um proxy separado",
+      "fr": "Utiliser un proxy distinct",
+      "de": "Separaten Proxy verwenden"
+    }, "default": false},
+    {"key": "proxy-url", "kind": "text", "max_length": 1024, "label": {
+      "en": "Proxy address",
+      "zh": "代理地址",
+      "zh-Hant": "代理地址",
+      "ja": "プロキシアドレス",
+      "ko": "프록시 주소",
+      "es": "Dirección del proxy",
+      "pt-BR": "Endereço do proxy",
+      "fr": "Adresse du proxy",
+      "de": "Proxyadresse"
+    }, "help": {
+      "en": "Choose the protocol, then enter a host and port such as 127.0.0.1:8080 or [::1]:1080. A pasted full URL supplies its protocol.",
+      "zh": "先选代理协议，再输入主机和端口，例如 127.0.0.1:8080 或 [::1]:1080。粘贴完整地址时使用地址中的协议。",
+      "zh-Hant": "先選代理協議，再輸入主機和埠，例如 127.0.0.1:8080 或 [::1]:1080。貼上完整地址時使用地址中的協議。",
+      "ja": "プロトコルを選び、127.0.0.1:8080 や [::1]:1080 のようにホストとポートを入力してください。完全な URL を貼り付けるとプロトコルも設定されます。",
+      "ko": "프로토콜을 고른 뒤 127.0.0.1:8080 또는 [::1]:1080처럼 호스트와 포트를 입력하세요. 전체 URL을 붙여 넣으면 프로토콜도 설정됩니다.",
+      "es": "Elige el protocolo e introduce el host y el puerto, como 127.0.0.1:8080 o [::1]:1080. Si pegas una URL completa, se usará su protocolo.",
+      "pt-BR": "Escolha o protocolo e informe o host e a porta, como 127.0.0.1:8080 ou [::1]:1080. Ao colar uma URL completa, o protocolo é preenchido.",
+      "fr": "Choisissez le protocole et saisissez l’hôte et le port, par exemple 127.0.0.1:8080 ou [::1]:1080. Une URL complète fournit le protocole.",
+      "de": "Protokoll wählen und Host mit Port eingeben, etwa 127.0.0.1:8080 oder [::1]:1080. Eine vollständige URL liefert das Protokoll mit."
+    }, "editor": {"kind": "proxy_address", "schemes": ["http", "https", "socks5", "socks5h", "socks4", "socks4a"], "required_when": "proxy-enabled"}}
   ],
   "tools": [
-    {"id": "download", "name": {"en": "Download streaming media", "zh": "下载流媒体"}, "description": {"en": "Download a supported video, audio track, playlist, or HLS/DASH URL through OnesDM.", "zh": "通过 OnesDM 下载受支持的网页视频、音频、播放列表或 HLS/DASH 链接。"}},
-    {"id": "audio", "name": {"en": "Download streaming audio", "zh": "下载流媒体音频"}, "description": {"en": "Download an available audio-only stream through OnesDM.", "zh": "通过 OnesDM 下载来源提供的独立音轨。"}, "defaults": {"quality": "audio"}}
+    {"id": "download", "name": {
+      "en": "Download streaming media",
+      "zh": "下载流媒体",
+      "zh-Hant": "下載流媒體",
+      "ja": "ストリーミングメディアをダウンロード",
+      "ko": "스트리밍 미디어 다운로드",
+      "es": "Descargar contenido en streaming",
+      "pt-BR": "Baixar mídia em streaming",
+      "fr": "Télécharger un média en streaming",
+      "de": "Streamingmedien herunterladen"
+    }, "description": {
+      "en": "Download a supported video, audio track, playlist, or HLS/DASH URL through OnesDM.",
+      "zh": "通过 OnesDM 下载受支持的网页视频、音频、播放列表或 HLS/DASH 链接。",
+      "zh-Hant": "透過 OnesDM 下載受支援的網頁影片、音訊、播放列表或 HLS/DASH 連結。",
+      "ja": "OnesDM で対応する動画、音声、プレイリスト、HLS/DASH の URL をダウンロードします。",
+      "ko": "OnesDM으로 지원되는 동영상, 오디오 트랙, 재생목록 또는 HLS/DASH URL을 다운로드합니다.",
+      "es": "Descarga con OnesDM vídeos, audio, listas o enlaces HLS/DASH compatibles.",
+      "pt-BR": "Baixe vídeos, áudio, playlists ou URLs HLS/DASH compatíveis pelo OnesDM.",
+      "fr": "Télécharge avec OnesDM des vidéos, pistes audio, listes ou URL HLS/DASH prises en charge.",
+      "de": "Unterstützte Videos, Audiospuren, Wiedergabelisten oder HLS/DASH-URLs mit OnesDM herunterladen."
+    }},
+    {"id": "audio", "name": {
+      "en": "Download streaming audio",
+      "zh": "下载流媒体音频",
+      "zh-Hant": "下載流媒體音訊",
+      "ja": "ストリーミング音声をダウンロード",
+      "ko": "스트리밍 오디오 다운로드",
+      "es": "Descargar audio en streaming",
+      "pt-BR": "Baixar áudio em streaming",
+      "fr": "Télécharger un flux audio",
+      "de": "Audiostream herunterladen"
+    }, "description": {
+      "en": "Download an available audio-only stream through OnesDM.",
+      "zh": "通过 OnesDM 下载来源提供的独立音轨。",
+      "zh-Hant": "透過 OnesDM 下載來源提供的獨立音軌。",
+      "ja": "音声のみのストリームがある場合、OnesDM でダウンロードします。",
+      "ko": "오디오 전용 스트림이 있으면 OnesDM으로 다운로드합니다.",
+      "es": "Descarga con OnesDM un flujo de solo audio si está disponible.",
+      "pt-BR": "Baixe pelo OnesDM um fluxo somente de áudio, se disponível.",
+      "fr": "Télécharge avec OnesDM un flux audio seul, s’il est disponible.",
+      "de": "Verfügbaren reinen Audiostream mit OnesDM herunterladen."
+    }, "defaults": {"quality": "audio"}}
   ]
 }
