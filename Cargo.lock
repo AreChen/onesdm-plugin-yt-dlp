@@ -250,10 +250,11 @@ dependencies = [
 
 [[package]]
 name = "ndm-yt-dlp-engine"
-version = "0.2.4"
+version = "0.2.5"
 dependencies = [
  "libc",
  "ndm-plugin-sdk",
+ "serde",
  "serde_json",
  "tempfile",
 ]

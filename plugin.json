@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "yt-dlp",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "name": {
     "en": "Media Downloader",
     "zh": "流媒体下载",
@@ -268,6 +268,94 @@
         "pt-BR": "Preferir H.264",
         "fr": "Privilégier H.264",
         "de": "H.264 bevorzugen"
+      }},
+      {"value": "av1", "label": {
+        "en": "Prefer AV1",
+        "zh": "优先 AV1",
+        "zh-Hant": "優先 AV1",
+        "ja": "AV1 を優先",
+        "ko": "AV1 우선",
+        "es": "Preferir AV1",
+        "pt-BR": "Preferir AV1",
+        "fr": "Privilégier AV1",
+        "de": "AV1 bevorzugen"
+      }},
+      {"value": "vp9", "label": {
+        "en": "Prefer VP9",
+        "zh": "优先 VP9",
+        "zh-Hant": "優先 VP9",
+        "ja": "VP9 を優先",
+        "ko": "VP9 우선",
+        "es": "Preferir VP9",
+        "pt-BR": "Preferir VP9",
+        "fr": "Privilégier VP9",
+        "de": "VP9 bevorzugen"
+      }}
+    ]},
+    {"key": "audio-codec", "kind": "choice", "label": {
+      "en": "Audio codec preference",
+      "zh": "音频编码偏好",
+      "zh-Hant": "音訊編碼偏好",
+      "ja": "音声コーデックの優先設定",
+      "ko": "선호 오디오 코덱",
+      "es": "Códec de audio preferido",
+      "pt-BR": "Codec de áudio preferido",
+      "fr": "Codec audio préféré",
+      "de": "Bevorzugter Audiocodec"
+    }, "help": {
+      "en": "Select an available source track without re-encoding. If the preferred codec is unavailable, use a compatible track.",
+      "zh": "只选源站提供的音轨，不转码。没有首选编码时会选用其他兼容音轨。",
+      "zh-Hant": "只選用來源提供的音軌，不轉碼。若無偏好的編碼，會改選其他相容音軌。",
+      "ja": "音声は再エンコードせず、希望の形式がなければ別の対応トラックを選びます。",
+      "ko": "재인코딩 없이 원본 트랙을 선택합니다. 선호 코덱이 없으면 호환되는 다른 트랙을 사용합니다.",
+      "es": "Se elige una pista de origen sin recodificar. Si falta el códec preferido, se usa otra pista compatible.",
+      "pt-BR": "Seleciona uma faixa original sem recodificar. Se o codec preferido não estiver disponível, usa outra faixa compatível.",
+      "fr": "Choisit une piste source sans réencodage. Si le codec préféré est indisponible, une autre piste compatible est utilisée.",
+      "de": "Originalton ohne Neukodierung. Fehlt der bevorzugte Codec, wird eine andere kompatible Tonspur gewählt."
+    }, "default": "auto", "choices": [
+      {"value": "auto", "label": {
+        "en": "Automatic",
+        "zh": "自动",
+        "zh-Hant": "自動",
+        "ja": "自動",
+        "ko": "자동",
+        "es": "Automático",
+        "pt-BR": "Automático",
+        "fr": "Automatique",
+        "de": "Automatisch"
+      }},
+      {"value": "aac", "label": {
+        "en": "Prefer AAC",
+        "zh": "优先 AAC",
+        "zh-Hant": "優先 AAC",
+        "ja": "AAC を優先",
+        "ko": "AAC 우선",
+        "es": "Preferir AAC",
+        "pt-BR": "Preferir AAC",
+        "fr": "Privilégier AAC",
+        "de": "AAC bevorzugen"
+      }},
+      {"value": "opus", "label": {
+        "en": "Prefer Opus",
+        "zh": "优先 Opus",
+        "zh-Hant": "優先 Opus",
+        "ja": "Opus を優先",
+        "ko": "Opus 우선",
+        "es": "Preferir Opus",
+        "pt-BR": "Preferir Opus",
+        "fr": "Privilégier Opus",
+        "de": "Opus bevorzugen"
+      }},
+      {"value": "vorbis", "label": {
+        "en": "Prefer Vorbis",
+        "zh": "优先 Vorbis",
+        "zh-Hant": "優先 Vorbis",
+        "ja": "Vorbis を優先",
+        "ko": "Vorbis 우선",
+        "es": "Preferir Vorbis",
+        "pt-BR": "Preferir Vorbis",
+        "fr": "Privilégier Vorbis",
+        "de": "Vorbis bevorzugen"
       }}
     ]},
     {"key": "playlist", "kind": "boolean", "label": {
@@ -324,6 +412,83 @@
         "pt-BR": "Enviadas e automáticas",
         "fr": "Publiés et automatiques",
         "de": "Hochgeladene und automatische"
+      }},
+      {"value": "auto-only", "label": {
+        "en": "Automatic only",
+        "zh": "仅自动字幕",
+        "zh-Hant": "僅自動字幕",
+        "ja": "自動生成のみ",
+        "ko": "자동 자막만",
+        "es": "Solo automáticos",
+        "pt-BR": "Apenas automáticas",
+        "fr": "Automatiques uniquement",
+        "de": "Nur automatisch erstellte"
+      }}
+    ]},
+    {"key": "subtitle-format", "kind": "choice", "label": {
+      "en": "Subtitle file format",
+      "zh": "字幕文件格式",
+      "zh-Hant": "字幕檔案格式",
+      "ja": "字幕ファイル形式",
+      "ko": "자막 파일 형식",
+      "es": "Formato de subtítulos",
+      "pt-BR": "Formato das legendas",
+      "fr": "Format des sous-titres",
+      "de": "Untertitelformat"
+    }, "help": {
+      "en": "Save subtitles as separate files. If the preferred format is missing, keep another available source format.",
+      "zh": "字幕单独保存。若网站没有首选格式，就保留网站提供的其他格式。",
+      "zh-Hant": "字幕另存為檔案。若無偏好的格式，則保留網站提供的其他格式。",
+      "ja": "字幕は別ファイルで保存します。希望の形式がなければ、配信元の別の形式を使います。",
+      "ko": "자막은 별도 파일로 저장합니다. 선호 형식이 없으면 사이트에서 제공하는 다른 형식을 사용합니다.",
+      "es": "Guarda los subtítulos por separado. Si falta el formato preferido, se conserva otro formato disponible.",
+      "pt-BR": "Salva as legendas em arquivos separados. Se o formato preferido não estiver disponível, mantém outro formato da fonte.",
+      "fr": "Enregistre les sous-titres à part. Si le format préféré manque, conserve un autre format proposé par le site.",
+      "de": "Untertitel separat speichern. Fehlt das gewünschte Format, wird ein anderes verfügbares Originalformat verwendet."
+    }, "default": "auto", "choices": [
+      {"value": "auto", "label": {
+        "en": "Automatic",
+        "zh": "自动",
+        "zh-Hant": "自動",
+        "ja": "自動",
+        "ko": "자동",
+        "es": "Automático",
+        "pt-BR": "Automático",
+        "fr": "Automatique",
+        "de": "Automatisch"
+      }},
+      {"value": "vtt", "label": {
+        "en": "Prefer WebVTT",
+        "zh": "优先 WebVTT",
+        "zh-Hant": "優先 WebVTT",
+        "ja": "WebVTT を優先",
+        "ko": "WebVTT 우선",
+        "es": "Preferir WebVTT",
+        "pt-BR": "Preferir WebVTT",
+        "fr": "Privilégier WebVTT",
+        "de": "WebVTT bevorzugen"
+      }},
+      {"value": "srt", "label": {
+        "en": "Prefer SRT",
+        "zh": "优先 SRT",
+        "zh-Hant": "優先 SRT",
+        "ja": "SRT を優先",
+        "ko": "SRT 우선",
+        "es": "Preferir SRT",
+        "pt-BR": "Preferir SRT",
+        "fr": "Privilégier SRT",
+        "de": "SRT bevorzugen"
+      }},
+      {"value": "ass", "label": {
+        "en": "Prefer ASS",
+        "zh": "优先 ASS",
+        "zh-Hant": "優先 ASS",
+        "ja": "ASS を優先",
+        "ko": "ASS 우선",
+        "es": "Preferir ASS",
+        "pt-BR": "Preferir ASS",
+        "fr": "Privilégier ASS",
+        "de": "ASS bevorzugen"
       }}
     ]},
     {"key": "subtitle-languages", "kind": "text", "max_length": 128, "label": {

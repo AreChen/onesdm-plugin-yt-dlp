@@ -6,9 +6,11 @@ function panel(context) {
     {key: "quality", label},
     {key: "video-container"},
     {key: "video-codec"},
+    {key: "audio-codec"},
     {key: "playlist"},
     {key: "subtitles"},
     {key: "subtitle-languages"},
+    {key: "subtitle-format"},
     {key: "user-agent"},
     {key: "accept-language"},
   ]};

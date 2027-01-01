@@ -14,7 +14,79 @@ use ndm_plugin_sdk::{
     DownloadRequest, DownloadSource, ENGINE_ARGUMENT, FailureReason, MEDIA_TOOLS_ENV, TaskUpdate,
     TransferProgress, Worker, serve,
 };
+use serde::Deserialize;
 use serde_json::{Map, Value};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BrowserCookie {
+    name: String,
+    value: String,
+    domain: String,
+    path: String,
+    secure: bool,
+    host_only: bool,
+    http_only: bool,
+    expires: Option<u64>,
+}
+
+fn browser_cookie_file(
+    options: &Map<String, Value>,
+) -> Result<Option<tempfile::NamedTempFile>, FailureReason> {
+    let Some(value) = options.get("__onesdm_browser_cookies") else {
+        return Ok(None);
+    };
+    let cookies = value.as_array().ok_or(FailureReason::InvalidOptions)?;
+    if cookies.is_empty() || cookies.len() > 512 {
+        return Err(FailureReason::InvalidOptions);
+    }
+    // Keep account cookies out of the user's chosen download directory.
+    let mut file = tempfile::NamedTempFile::new().map_err(|_| FailureReason::Storage)?;
+    writeln!(file, "# Netscape HTTP Cookie File").map_err(|_| FailureReason::Storage)?;
+    for value in cookies {
+        let cookie: BrowserCookie =
+            serde_json::from_value(value.clone()).map_err(|_| FailureReason::InvalidOptions)?;
+        let domain = cookie.domain.trim_start_matches('.');
+        if cookie.name.is_empty()
+            || domain.is_empty()
+            || !cookie.domain.is_ascii()
+            || !cookie.name.is_ascii()
+            || !cookie
+                .name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&b))
+            || cookie.value.chars().any(char::is_control)
+            || !cookie.path.starts_with('/')
+            || cookie.path.chars().any(char::is_control)
+        {
+            return Err(FailureReason::InvalidOptions);
+        }
+        let domain = if cookie.host_only {
+            domain.to_owned()
+        } else {
+            format!(".{domain}")
+        };
+        let domain = if cookie.http_only {
+            format!("#HttpOnly_{domain}")
+        } else {
+            domain
+        };
+        writeln!(
+            file,
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            domain,
+            if cookie.host_only { "FALSE" } else { "TRUE" },
+            cookie.path,
+            if cookie.secure { "TRUE" } else { "FALSE" },
+            cookie.expires.unwrap_or(0),
+            cookie.name,
+            cookie.value
+        )
+        .map_err(|_| FailureReason::Storage)?;
+    }
+    file.flush().map_err(|_| FailureReason::Storage)?;
+    Ok(Some(file))
+}
 
 fn main() -> io::Result<()> {
     if std::env::args().nth(1).as_deref() != Some(ENGINE_ARGUMENT) {
@@ -27,6 +99,14 @@ fn main() -> io::Result<()> {
 }
 
 fn download(request: DownloadRequest, worker: &Worker) -> Result<Vec<String>, FailureReason> {
+    download_part(request, worker, false)
+}
+
+fn download_part(
+    request: DownloadRequest,
+    worker: &Worker,
+    dash_audio: bool,
+) -> Result<Vec<String>, FailureReason> {
     let DownloadSource::Url { url, headers } = &request.source else {
         return Err(FailureReason::InvalidSource);
     };
@@ -62,6 +142,8 @@ fn download(request: DownloadRequest, worker: &Worker) -> Result<Vec<String>, Fa
             "3",
             "--fragment-retries",
             "3",
+            // Never publish a successful result with a hole in a VOD stream.
+            "--abort-on-unavailable-fragments",
             "--quiet",
             "--progress",
             "--newline",
@@ -120,13 +202,29 @@ fn download(request: DownloadRequest, worker: &Worker) -> Result<Vec<String>, Fa
             .arg("--js-runtimes")
             .arg(format!("deno:{}", deno.display()));
     }
-    configure_video(&mut command, &request.options, media.as_deref())?;
+    if dash_audio {
+        command.args(["--format", "b*[format_note='DASH audio'][ext=m4a]"]);
+    } else {
+        configure_video(&mut command, &request.options, media.as_deref())?;
+        if request.options.get("quality").and_then(Value::as_str) != Some("audio") {
+            command.args([
+                "--print",
+                "before_dl:NDM_TRACKS %(format_note)j\t%(formats.:.format_note)j",
+            ]);
+        }
+    }
+    let _cookie_file = browser_cookie_file(&request.options)?;
+    if let Some(file) = &_cookie_file {
+        command.arg("--cookies").arg(file.path());
+    }
     let headers = web_headers(headers, &request.options)?;
+    if _cookie_file.is_some() && headers.contains_key("cookie") {
+        return Err(FailureReason::InvalidSource);
+    }
     let _header_config = if headers.is_empty() {
         None
     } else {
-        let mut file = tempfile::NamedTempFile::new_in(&request.workspace)
-            .map_err(|_| FailureReason::Storage)?;
+        let mut file = tempfile::NamedTempFile::new().map_err(|_| FailureReason::Storage)?;
         writeln!(file, "# coding: utf-8").map_err(|_| FailureReason::Storage)?;
         for (key, value) in headers {
             if key.chars().any(char::is_control) || value.chars().any(char::is_control) {
@@ -169,6 +267,7 @@ fn download(request: DownloadRequest, worker: &Worker) -> Result<Vec<String>, Fa
     let mut seen = HashSet::new();
     let mut title_reported = false;
     let mut failure = FailureReason::Other;
+    let mut needs_audio = false;
     let mut progress = MediaProgress::default();
     loop {
         if worker.stopped() {
@@ -180,18 +279,31 @@ fn download(request: DownloadRequest, worker: &Worker) -> Result<Vec<String>, Fa
             Err(mpsc::RecvTimeoutError::Timeout) => continue,
             Err(mpsc::RecvTimeoutError::Disconnected) => break,
         };
-        if let Some((title, formats)) = line
+        if let Some(tracks) = line.strip_prefix("NDM_TRACKS ") {
+            if missing_dash_audio(tracks) {
+                // With no codec tags yt-dlp may classify a DASH video representation
+                // as a complete file. Never publish it silently without its audio.
+                if playlist || media.is_none() || subtitles {
+                    stop(&mut child);
+                    return Err(FailureReason::Unsupported);
+                }
+                needs_audio = true;
+            }
+        } else if let Some((title, formats)) = line
             .strip_prefix("NDM_TITLE ")
             .and_then(|line| line.split_once('\t'))
         {
             progress.track_count = serde_json::from_str::<Vec<String>>(formats)
                 .map_or(1, |formats| formats.len().max(1));
-            if !title_reported && let Ok(title) = serde_json::from_str::<String>(title) {
+            if !dash_audio
+                && !title_reported
+                && let Ok(title) = serde_json::from_str::<String>(title)
+            {
                 title_reported = true;
                 let _ = worker.update_task(TaskUpdate::Title { title });
             }
         } else if let Some(line) = line.strip_prefix("NDM_PROGRESS ") {
-            if let Some((update, estimate)) = progress.update(line, playlist) {
+            if !dash_audio && let Some((update, estimate)) = progress.update(line, playlist) {
                 let _ = worker.progress_with_estimate(update, estimate);
             }
         } else if line == "NDM_FINALIZING started" {
@@ -211,7 +323,16 @@ fn download(request: DownloadRequest, worker: &Worker) -> Result<Vec<String>, Fa
             }
             progress.tracks.clear();
         } else if let Some(reason) = failure_reason(&line) {
-            failure = reason;
+            // A final format summary must not mask an earlier sign-in challenge.
+            if !matches!(
+                (&failure, &reason),
+                (
+                    FailureReason::Authentication,
+                    FailureReason::Unsupported | FailureReason::InvalidSource
+                )
+            ) {
+                failure = reason;
+            }
         }
     }
     let status = child.wait().map_err(|_| FailureReason::Other)?;
@@ -221,7 +342,83 @@ fn download(request: DownloadRequest, worker: &Worker) -> Result<Vec<String>, Fa
     if files.is_empty() {
         return Err(FailureReason::Other);
     }
+    if needs_audio {
+        let [video] = files.as_slice() else {
+            return Err(FailureReason::Unsupported);
+        };
+        let video = request.workspace.join(video);
+        if video.extension().and_then(|s| s.to_str()) != Some("mp4") {
+            return Err(FailureReason::Unsupported);
+        }
+        let tools = media.ok_or(FailureReason::PostProcessing)?;
+        let temp = tempfile::tempdir_in(&request.workspace).map_err(|_| FailureReason::Storage)?;
+        let mut audio = request.clone();
+        audio.workspace = temp.path().to_owned();
+        let tracks = download_part(audio, worker, true)?;
+        let [track] = tracks.as_slice() else {
+            return Err(FailureReason::Unsupported);
+        };
+        mux_dash_audio(
+            worker,
+            &tools,
+            &video,
+            &temp.path().join(track),
+            temp.path(),
+        )?;
+    }
     Ok(files)
+}
+
+fn missing_dash_audio(tracks: &str) -> bool {
+    let Some(("\"DASH video\"", notes)) = tracks.split_once('\t') else {
+        return false;
+    };
+    serde_json::from_str::<Vec<Value>>(notes)
+        .is_ok_and(|notes| notes.iter().any(|note| note == "DASH audio"))
+}
+
+fn mux_dash_audio(
+    worker: &Worker,
+    tools: &Path,
+    video: &Path,
+    audio: &Path,
+    temp: &Path,
+) -> Result<(), FailureReason> {
+    let _ = worker.update_task(TaskUpdate::Finalizing);
+    let output = temp.join("merged.mp4");
+    let mut command = Command::new(tools.join(executable("ffmpeg")));
+    command
+        .args(["-nostdin", "-n", "-f", "mov", "-i"])
+        .arg(video)
+        .args(["-f", "mov", "-i"])
+        .arg(audio)
+        .args(["-map", "0:v:0", "-map", "1:a:0", "-c", "copy"])
+        .arg(&output)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    let mut child = command.spawn().map_err(|_| FailureReason::PostProcessing)?;
+    loop {
+        if worker.stopped() {
+            stop(&mut child);
+            return Err(FailureReason::Other);
+        }
+        match child.try_wait() {
+            Ok(Some(status)) if status.success() => break,
+            Ok(Some(_)) => return Err(FailureReason::PostProcessing),
+            Ok(None) => std::thread::sleep(Duration::from_millis(50)),
+            Err(_) => {
+                stop(&mut child);
+                return Err(FailureReason::PostProcessing);
+            }
+        }
+    }
+    fs::rename(output, video).map_err(|_| FailureReason::Storage)
 }
 
 fn web_headers(
@@ -290,12 +487,21 @@ fn configure_subtitles(
     match mode {
         "manual" => command.arg("--write-subs"),
         "auto" => command.args(["--write-subs", "--write-auto-subs"]),
+        "auto-only" => command.arg("--write-auto-subs"),
+        _ => return Err(FailureReason::InvalidOptions),
+    };
+    // Select a file offered by the source. Never convert or burn in captions.
+    let format = match options.get("subtitle-format").and_then(Value::as_str) {
+        None | Some("auto") => "vtt/srt/best",
+        Some("srt") => "srt/best",
+        Some("vtt") => "vtt/best",
+        Some("ass") => "ass/best",
         _ => return Err(FailureReason::InvalidOptions),
     };
     command
         .arg("--sub-langs")
         .arg(languages.join(","))
-        .args(["--sub-format", "vtt/srt/best"]);
+        .args(["--sub-format", format]);
     Ok(true)
 }
 
@@ -357,14 +563,19 @@ fn failure_reason(line: &str) -> Option<FailureReason> {
     .any(|message| line.contains(message))
     {
         Some(FailureReason::PostProcessing)
+    } else if line.contains("http error 407") || line.contains("proxy authentication required") {
+        // A proxy challenge cannot be resolved on the video's watch page.
+        Some(FailureReason::Network)
     } else if [
         "sign in to confirm",
+        "sign in to view",
+        "sign in to watch",
+        "please log in",
         "login required",
         "authentication required",
         "log in to view",
         "private video",
         "http error 401",
-        "http error 407",
     ]
     .iter()
     .any(|message| line.contains(message))
@@ -372,6 +583,8 @@ fn failure_reason(line: &str) -> Option<FailureReason> {
         Some(FailureReason::Authentication)
     } else if [
         "http error",
+        "fragment not found",
+        "fragment unavailable",
         "unable to download webpage",
         "unable to download video data",
         "connection refused",
@@ -383,9 +596,9 @@ fn failure_reason(line: &str) -> Option<FailureReason> {
     .any(|message| line.contains(message))
     {
         Some(FailureReason::Network)
+    } else if line.contains("unsupported url") || line.contains("no video could be found") {
+        Some(FailureReason::InvalidSource)
     } else if [
-        "unsupported url",
-        "no video could be found",
         "no video formats found",
         "requested format is not available",
         "drm protected",
@@ -435,26 +648,17 @@ fn configure_video(
         // extra pass that relocates the index for web playback.
         command.args(["--postprocessor-args", "ffmpeg:-movflags -faststart"]);
     }
-    if quality == "audio" {
-        command.args(["--format", "bestaudio"]);
-        return Ok(());
-    }
     let container = options
         .get("video-container")
         .and_then(Value::as_str)
         .unwrap_or("auto");
-    let codec = options
-        .get("video-codec")
-        .and_then(Value::as_str)
-        .unwrap_or("auto");
-    let codec_sort = match codec {
-        "auto" => None,
-        "h265" => Some("res,vcodec:h265"),
-        "h264" => Some("res,vcodec:h264"),
-        _ => return Err(FailureReason::InvalidOptions),
-    };
-    if let Some(sort) = codec_sort.filter(|_| container != "webm") {
-        command.args(["--format-sort-force", "--format-sort", sort]);
+    let audio_only = quality == "audio";
+    if let Some(sort) = codec_sort(options, container, audio_only)? {
+        command.args(["--format-sort-force", "--format-sort", &sort]);
+    }
+    if audio_only {
+        command.args(["--format", "bestaudio"]);
+        return Ok(());
     }
     let webm = matches!(container, "auto" | "webm") && media.is_some_and(supports_webm);
     let can_mux = media.is_some() && (container != "webm" || webm);
@@ -477,6 +681,37 @@ fn configure_video(
         }
     }
     Ok(())
+}
+
+fn codec_sort(
+    options: &Map<String, Value>,
+    container: &str,
+    audio_only: bool,
+) -> Result<Option<String>, FailureReason> {
+    // Keep resolution and the source's language priority ahead of codec preferences.
+    // Let yt-dlp use its normal ranking when there is no applicable preference.
+    let mut fields = vec!["res", "lang"];
+    if !audio_only {
+        match options.get("video-codec").and_then(Value::as_str) {
+            None | Some("auto") => {}
+            Some("h264" | "h265") if container == "webm" => {}
+            Some("h264") => fields.push("vcodec:h264"),
+            Some("h265") => fields.push("vcodec:h265"),
+            Some("av1") => fields.push("vcodec:av1"),
+            Some("vp9") => fields.push("vcodec:vp9"),
+            _ => return Err(FailureReason::InvalidOptions),
+        }
+    }
+    match options.get("audio-codec").and_then(Value::as_str) {
+        None | Some("auto") => {}
+        Some("aac") if !audio_only && container == "webm" => {}
+        Some("vorbis") if !audio_only && container == "mp4" => {}
+        Some("aac") => fields.push("acodec:aac"),
+        Some("opus") => fields.push("acodec:opus"),
+        Some("vorbis") => fields.push("acodec:vorbis"),
+        _ => return Err(FailureReason::InvalidOptions),
+    }
+    Ok((fields.len() > 2).then(|| fields.join(",")))
 }
 
 fn supports_webm(media: &Path) -> bool {
@@ -532,8 +767,11 @@ fn format_expression(
         // yt-dlp's best format also covers sources with just one track type.
         return Ok(format!("bv*{height}+ba/b{height}"));
     }
+    // A direct file may have no codec metadata until it is downloaded. Let the
+    // stream-copy remuxer check compatibility in that case. Never re-encode.
+    let allow_unknown = format!("{video}{audio}").replace("~=", "~=?");
     Ok(format!(
-        "bv{height}{video}+ba{audio}/{direct}/b{height}{video}{audio}"
+        "bv{height}{video}+ba{audio}/{direct}/b{height}{video}{audio}/b{height}{allow_unknown}"
     ))
 }
 
@@ -726,6 +964,46 @@ mod tests {
     }
 
     #[test]
+    fn automatic_and_incompatible_preferences_do_not_force_a_codec() {
+        let mut options = Map::new();
+        assert_eq!(codec_sort(&options, "auto", false), Ok(None));
+        options.insert("video-codec".into(), "h264".into());
+        options.insert("audio-codec".into(), "aac".into());
+        assert_eq!(codec_sort(&options, "webm", false), Ok(None));
+        assert_eq!(
+            codec_sort(&options, "webm", true).unwrap().as_deref(),
+            Some("res,lang,acodec:aac")
+        );
+        options.insert("video-codec".into(), "av1".into());
+        options.insert("audio-codec".into(), "vorbis".into());
+        assert_eq!(
+            codec_sort(&options, "mp4", false).unwrap().as_deref(),
+            Some("res,lang,vcodec:av1")
+        );
+        options.insert("audio-codec".into(), "unknown".into());
+        assert_eq!(
+            codec_sort(&options, "auto", false),
+            Err(FailureReason::InvalidOptions)
+        );
+    }
+
+    #[test]
+    fn automatic_captions_can_be_saved_separately_without_conversion() {
+        let mut command = Command::new("yt-dlp");
+        let options = Map::from_iter([
+            ("subtitles".into(), "auto-only".into()),
+            ("subtitle-format".into(), "srt".into()),
+            ("subtitle-languages".into(), "fr, zh-Hant".into()),
+        ]);
+        assert_eq!(configure_subtitles(&mut command, &options), Ok(true));
+        let args: Vec<_> = command.get_args().collect();
+        assert!(args.contains(&std::ffi::OsStr::new("--write-auto-subs")));
+        assert!(!args.contains(&std::ffi::OsStr::new("--write-subs")));
+        assert!(args.contains(&std::ffi::OsStr::new("srt/best")));
+        assert!(args.contains(&std::ffi::OsStr::new("fr,zh-Hant")));
+    }
+
+    #[test]
     fn reports_fragment_estimates_and_keeps_exact_size_separate() {
         let mut progress = MediaProgress::default();
         let (update, estimated) = progress
@@ -773,7 +1051,33 @@ mod tests {
     }
 
     #[test]
+    fn only_recover_a_missing_audio_track_for_a_separate_dash_pair() {
+        for (selected, available, expected) in [
+            ("DASH video", vec!["DASH video", "DASH audio"], true),
+            (
+                "DASH video+DASH audio",
+                vec!["DASH video", "DASH audio"],
+                false,
+            ),
+            ("DASH video", vec!["DASH video"], false),
+            ("DASH audio", vec!["DASH audio"], false),
+            ("720p", vec!["720p", "DASH audio"], false),
+        ] {
+            let line = format!("\"{selected}\"\t{}", serde_json::json!(available));
+            assert_eq!(missing_dash_audio(&line), expected);
+        }
+    }
+
+    #[test]
     fn distinguishes_muxer_failures_from_proxy_and_disk_errors() {
+        assert_eq!(
+            failure_reason("ERROR: fragment not found, unable to continue"),
+            Some(FailureReason::Network)
+        );
+        assert_eq!(
+            failure_reason("ERROR: Please log in to access this video"),
+            Some(FailureReason::Authentication)
+        );
         assert_eq!(
             failure_reason("ERROR: Postprocessing: Muxer not found"),
             Some(FailureReason::PostProcessing),
@@ -784,10 +1088,18 @@ mod tests {
         );
         assert_eq!(
             failure_reason("ERROR: HTTP Error 407: Proxy authentication required"),
+            Some(FailureReason::Network),
+        );
+        assert_eq!(
+            failure_reason("ERROR: [youtube] Sign in to confirm you’re not a bot"),
             Some(FailureReason::Authentication),
         );
         assert_eq!(
             failure_reason("ERROR: Unsupported URL: https://example.test/library"),
+            Some(FailureReason::InvalidSource),
+        );
+        assert_eq!(
+            failure_reason("ERROR: [site] Requested format is not available"),
             Some(FailureReason::Unsupported),
         );
         assert_eq!(
@@ -817,6 +1129,25 @@ mod tests {
         assert_eq!(
             web_headers(&observed, &options),
             Err(FailureReason::InvalidSource)
+        );
+    }
+
+    #[test]
+    fn browser_cookies_keep_domain_scope_in_a_temporary_yt_dlp_jar() {
+        let options = Map::from_iter([(
+            "__onesdm_browser_cookies".into(),
+            serde_json::json!([
+                {"name":"session","value":"fixture","domain":".youtube.com","path":"/",
+                 "secure":true,"host_only":false,"http_only":true,"expires":null},
+                {"name":"account","value":"fixture","domain":"accounts.google.com","path":"/",
+                 "secure":true,"host_only":true,"http_only":false,"expires":3000000000_u64}
+            ]),
+        )]);
+        let jar = browser_cookie_file(&options).unwrap().unwrap();
+        let contents = std::fs::read_to_string(jar.path()).unwrap();
+        assert!(contents.contains("#HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t0\tsession\tfixture"));
+        assert!(
+            contents.contains("accounts.google.com\tFALSE\t/\tTRUE\t3000000000\taccount\tfixture")
         );
     }
 

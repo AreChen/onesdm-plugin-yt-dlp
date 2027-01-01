@@ -11,8 +11,10 @@ page exposes.
   `"plugin":"yt-dlp"` for a batch.
 - To cap resolution at 1080p and prefer MP4, pass
   `"options":{"quality":"1080","video-container":"mp4"}`. Omit these fields to
-  use the app's saved choices. `video-codec` can prefer H.264 or H.265 when the
-  chosen resolution and container support that track.
+  use saved preferences. `video-container` accepts `auto`, `mp4`, `webm`, or `mkv`.
+  `video-codec` accepts `auto`, `h264`, `h265`, `av1`, or `vp9`. `audio-codec`
+  accepts `auto`, `aac`, `opus`, or `vorbis`. These select available tracks
+  without re-encoding. The source and chosen container limit the choices.
 - Set `"playlist":true` in `options` for a requested playlist. With playlist mode
   off, a playlist-only link queues its first item.
 - With OnesDM 0.9.0, use the task's `user_agent_profile` (`iphone_safari` or
@@ -23,8 +25,9 @@ page exposes.
   needs another way to discover a native HLS or DASH stream.
 - To request author's subtitles in Simplified Chinese and English, pass
   `"options":{"subtitles":"manual","subtitle-languages":"zh-Hans,en"}`.
-  Use `"subtitles":"auto"` to include automatic subtitles. Tracks depend on
-  availability at the source.
+  Use `"subtitles":"auto"` to include automatic subtitles or `"auto-only"` for
+  automatic captions alone. `subtitle-format` accepts `auto`, `vtt`, `srt`, or
+  `ass`. The plugin saves available subtitle files without converting them.
 - Leave proxy fields out to use the user's settings. A protected stream or a
   source that yt-dlp cannot resolve can fail after the task is queued. Confirm
   the result using the returned task ID.
